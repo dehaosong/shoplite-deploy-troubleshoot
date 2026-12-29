@@ -1,0 +1,460 @@
+FFFFFFFFFFFFFF.......FFFF...FFF.F.                                       [100%]
+=================================== FAILURES ===================================
+_________________________ test_products_list_via_edge __________________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def test_products_list_via_edge(app):
+        status, _, body = http("GET", app["edge"] + "/api/products")
+>       assert status == 200
+E       assert 500 == 200
+
+verifier/test_api_products.py:7: AssertionError
+______________________ test_products_pagination_via_edge _______________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def test_products_pagination_via_edge(app):
+        status, _, body = http("GET", app["edge"] + "/api/products?limit=5&offset=5")
+>       assert status == 200
+E       assert 500 == 200
+
+verifier/test_api_products.py:25: AssertionError
+_______________________ test_products_filter_by_category _______________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def test_products_filter_by_category(app):
+        status, _, body = http("GET", app["edge"] + "/api/products?category=audio")
+>       assert status == 200
+E       assert 500 == 200
+
+verifier/test_api_products.py:34: AssertionError
+____________________________ test_products_search_q ____________________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def test_products_search_q(app):
+        status, _, body = http("GET", app["edge"] + "/api/products?q=%E8%93%9D%E7%89%99")  # q=蓝牙
+>       assert status == 200
+E       assert 500 == 200
+
+verifier/test_api_products.py:47: AssertionError
+_________________________ test_products_invalid_params _________________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def test_products_invalid_params(app):
+        cases = [
+            ("/api/products?limit=0", "invalid_limit"),
+            ("/api/products?limit=abc", "invalid_limit"),
+            ("/api/products?limit=101", "invalid_limit"),
+            ("/api/products?offset=-1", "invalid_offset"),
+            ("/api/products?category=not-exist", "unknown_category"),
+        ]
+        for path, code in cases:
+            status, _, body = http("GET", app["edge"] + path)
+>           assert status == 400, f"{path} 应该返回 400，实际 {status}"
+E           AssertionError: /api/products?category=not-exist 应该返回 400，实际 500
+E           assert 500 == 400
+
+verifier/test_api_products.py:63: AssertionError
+_________________________ test_product_detail_via_edge _________________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def test_product_detail_via_edge(app):
+        status, _, body = http("GET", app["edge"] + "/api/products/1")
+>       assert status == 200
+E       assert 500 == 200
+
+verifier/test_api_products.py:71: AssertionError
+___________________________ test_categories_via_edge ___________________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def test_categories_via_edge(app):
+        status, _, body = http("GET", app["edge"] + "/api/categories")
+>       assert status == 200
+E       assert 500 == 200
+
+verifier/test_api_products.py:89: AssertionError
+____________________ test_cors_preflight_allows_edge_origin ____________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def test_cors_preflight_allows_edge_origin(app):
+        origin = f"http://127.0.0.1:{app['edge_port']}"
+        status, headers, _ = http(
+            "OPTIONS",
+            app["api"] + "/api/orders",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+>       assert status in (200, 204), f"预检应放行白名单来源，实际 {status}"
+E       AssertionError: 预检应放行白名单来源，实际 405
+E       assert 405 in (200, 204)
+
+verifier/test_api_products.py:107: AssertionError
+__________________ test_cors_actual_request_has_allow_origin ___________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def test_cors_actual_request_has_allow_origin(app):
+        origin = f"http://127.0.0.1:{app['edge_port']}"
+        status, headers, _ = http("GET", app["api"] + "/api/products", headers={"Origin": origin})
+>       assert status == 200
+E       assert 500 == 200
+
+verifier/test_api_products.py:114: AssertionError
+_______________________ test_cors_rejects_unknown_origin _______________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def test_cors_rejects_unknown_origin(app):
+        status, headers, _ = http(
+            "OPTIONS",
+            app["api"] + "/api/orders",
+            headers={"Origin": "http://evil.example", "Access-Control-Request-Method": "POST"},
+        )
+        assert header(headers, "access-control-allow-origin") in (None, ""), "非白名单来源不能被放行"
+>       assert status in (200, 400, 403)
+E       assert 405 in (200, 400, 403)
+
+verifier/test_api_products.py:125: AssertionError
+________________________ test_homepage_renders_products ________________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+page = <Page url='http://127.0.0.1:37541/'>
+
+    def test_homepage_renders_products(app, page):
+>       _open(page, app)
+
+verifier/test_browser_ui.py:16: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+verifier/test_browser_ui.py:12: in _open
+    page.wait_for_selector(CARDS, timeout=15000)
+/opt/python3.12/lib/python3.12/site-packages/playwright/sync_api/_generated.py:21637: in wait_for_selector
+    self._sync(
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/page.py:464: in wait_for_selector
+    return await self._main_frame.wait_for_selector(
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/frame.py:406: in wait_for_selector
+    result = await self._channel.waitForSelector(
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:410: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:394: in finish
+    raise e from None
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:353: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fdde770c440>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fdde76ef4c0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 15000ms exceeded.
+E           Call log:
+E             - waiting for locator("[data-testid=\"product-card\"]") to be visible
+
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+__________________________ test_search_filters_cards ___________________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+page = <Page url='http://127.0.0.1:37541/'>
+
+    def test_search_filters_cards(app, page):
+>       _open(page, app)
+
+verifier/test_browser_ui.py:25: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+verifier/test_browser_ui.py:12: in _open
+    page.wait_for_selector(CARDS, timeout=15000)
+/opt/python3.12/lib/python3.12/site-packages/playwright/sync_api/_generated.py:21637: in wait_for_selector
+    self._sync(
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/page.py:464: in wait_for_selector
+    return await self._main_frame.wait_for_selector(
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/frame.py:406: in wait_for_selector
+    result = await self._channel.waitForSelector(
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:410: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:394: in finish
+    raise e from None
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:353: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fdde7774950>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fdde6d55580>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 15000ms exceeded.
+E           Call log:
+E             - waiting for locator("[data-testid=\"product-card\"]") to be visible
+
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+_______________________ test_category_chip_filters_cards _______________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+page = <Page url='http://127.0.0.1:37541/'>
+
+    def test_category_chip_filters_cards(app, page):
+>       _open(page, app)
+
+verifier/test_browser_ui.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+verifier/test_browser_ui.py:12: in _open
+    page.wait_for_selector(CARDS, timeout=15000)
+/opt/python3.12/lib/python3.12/site-packages/playwright/sync_api/_generated.py:21637: in wait_for_selector
+    self._sync(
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/page.py:464: in wait_for_selector
+    return await self._main_frame.wait_for_selector(
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/frame.py:406: in wait_for_selector
+    result = await self._channel.waitForSelector(
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:410: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:394: in finish
+    raise e from None
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:353: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fdde7777aa0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fdde7707240>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 15000ms exceeded.
+E           Call log:
+E             - waiting for locator("[data-testid=\"product-card\"]") to be visible
+
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+_________________________ test_place_order_in_browser __________________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+page = <Page url='http://127.0.0.1:37541/'>
+
+    def test_place_order_in_browser(app, page):
+>       _open(page, app)
+
+verifier/test_browser_ui.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+verifier/test_browser_ui.py:12: in _open
+    page.wait_for_selector(CARDS, timeout=15000)
+/opt/python3.12/lib/python3.12/site-packages/playwright/sync_api/_generated.py:21637: in wait_for_selector
+    self._sync(
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/page.py:464: in wait_for_selector
+    return await self._main_frame.wait_for_selector(
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/frame.py:406: in wait_for_selector
+    result = await self._channel.waitForSelector(
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:410: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:394: in finish
+    raise e from None
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:353: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fdde6dc6ff0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fdde6d813a0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 15000ms exceeded.
+E           Call log:
+E             - waiting for locator("[data-testid=\"product-card\"]") to be visible
+
+/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+_____________________ test_healthz_503_when_db_unreachable _____________________
+
+degraded = {'edge': 'http://127.0.0.1:42493', 'api': 'http://127.0.0.1:33691', 'log': PosixPath('/tmp/pytest-of-user/pytest-30/shoplite_degraded0/boot_degraded.log'), 'proc': <Popen: returncode: None args: ['bash', 'ops/boot.sh']>}
+
+    def test_healthz_503_when_db_unreachable(degraded):
+        started = time.time()
+        status, _, body = http("GET", degraded["api"] + "/healthz", timeout=8)
+        elapsed = time.time() - started
+    
+>       assert status == 503, f"数据库不可达时 /healthz 应返回 503，实际 {status}"
+E       AssertionError: 数据库不可达时 /healthz 应返回 503，实际 200
+E       assert 200 == 503
+
+verifier/test_health.py:26: AssertionError
+________________ test_healthz_503_via_edge_when_db_unreachable _________________
+
+degraded = {'edge': 'http://127.0.0.1:42493', 'api': 'http://127.0.0.1:33691', 'log': PosixPath('/tmp/pytest-of-user/pytest-30/shoplite_degraded0/boot_degraded.log'), 'proc': <Popen: returncode: None args: ['bash', 'ops/boot.sh']>}
+
+    def test_healthz_503_via_edge_when_db_unreachable(degraded):
+        status, _, body = http("GET", degraded["edge"] + "/healthz", timeout=8)
+>       assert status == 503
+E       assert 200 == 503
+
+verifier/test_health.py:35: AssertionError
+_____________________ test_schema_tables_exist_in_postgres _____________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def test_schema_tables_exist_in_postgres(app):
+        rows = sql(
+            app["db"],
+            "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'",
+        )
+        tables = {r[0] for r in rows}
+>       assert {"categories", "products", "orders", "order_items", "alembic_version"} <= tables
+E       AssertionError: assert {'alembic_ver...', 'products'} <= set()
+E         
+E         Extra items in the left set:
+E         'categories'
+E         'products'
+E         'order_items'
+E         'orders'
+E         'alembic_version'
+
+verifier/test_migrations.py:25: AssertionError
+___________________________ test_alembic_is_at_head ____________________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def test_alembic_is_at_head(app):
+        rc, out = _alembic(app, "current")
+        assert rc == 0, out
+>       assert "(head)" in out, f"alembic 不在 head：{out}"
+E       AssertionError: alembic 不在 head：INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+E         INFO  [alembic.runtime.migration] Will assume transactional DDL.
+E         
+E       assert '(head)' in 'INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.\nINFO  [alembic.runtime.migration] Will assume transactional DDL.\n'
+
+verifier/test_migrations.py:31: AssertionError
+_________________ test_create_order_updates_stock_stats_and_db _________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def test_create_order_updates_stock_stats_and_db(app):
+>       before_stats = _stats(app)
+                       ^^^^^^^^^^^
+
+verifier/test_orders_and_stats.py:20: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def _stats(app):
+        status, _, body = http("GET", app["edge"] + "/api/stats/summary")
+>       assert status == 200
+E       assert 500 == 200
+
+verifier/test_orders_and_stats.py:9: AssertionError
+_________________________ test_order_validation_errors _________________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def test_order_validation_errors(app):
+        base = app["edge"] + "/api/orders"
+        cases = [
+            ({"customer_name": "甲", "items": [{"product_id": 11, "qty": 99}]}, 409, "insufficient_stock"),
+            ({"customer_name": "甲", "items": [{"product_id": 99999, "qty": 1}]}, 400, "unknown_product"),
+            ({"customer_name": "甲", "items": [{"product_id": 18, "qty": 1}]}, 400, "product_inactive"),
+            ({"customer_name": "甲", "items": [{"product_id": 1, "qty": 0}]}, 400, "invalid_qty"),
+            ({"customer_name": "甲", "items": []}, 400, "invalid_items"),
+            ({"customer_name": "  ", "items": [{"product_id": 1, "qty": 1}]}, 400, "invalid_customer_name"),
+            (
+                {"customer_name": "甲", "items": [{"product_id": 1, "qty": 1}, {"product_id": 1, "qty": 2}]},
+                400,
+                "duplicate_product",
+            ),
+        ]
+        for payload, expected_status, code in cases:
+            status, _, body = http("POST", base, payload=payload)
+>           assert status == expected_status, f"{payload} -> {status}"
+E           AssertionError: {'customer_name': '甲', 'items': [{'product_id': 11, 'qty': 99}]} -> 500
+E           assert 500 == 409
+
+verifier/test_orders_and_stats.py:74: AssertionError
+_____________________ test_stats_reflect_direct_db_insert ______________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def test_stats_reflect_direct_db_insert(app):
+>       before = _stats(app)
+                 ^^^^^^^^^^^
+
+verifier/test_orders_and_stats.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def _stats(app):
+        status, _, body = http("GET", app["edge"] + "/api/stats/summary")
+>       assert status == 200
+E       assert 500 == 200
+
+verifier/test_orders_and_stats.py:9: AssertionError
+_______________________ test_api_responsive_under_repeat _______________________
+
+app = {'edge': 'http://127.0.0.1:37541', 'api': 'http://127.0.0.1:8000', 'edge_port': 37541, 'api_port': 8000, ...}
+
+    def test_api_responsive_under_repeat(app):
+        timings = []
+        for _ in range(15):
+            start = time.time()
+            status, _, _ = http("GET", app["edge"] + "/api/products")
+            timings.append(time.time() - start)
+>           assert status == 200
+E           assert 500 == 200
+
+verifier/test_regression.py:33: AssertionError
+=========================== short test summary info ============================
+FAILED verifier/test_api_products.py::test_products_list_via_edge - assert 50...
+FAILED verifier/test_api_products.py::test_products_pagination_via_edge - ass...
+FAILED verifier/test_api_products.py::test_products_filter_by_category - asse...
+FAILED verifier/test_api_products.py::test_products_search_q - assert 500 == 200
+FAILED verifier/test_api_products.py::test_products_invalid_params - Assertio...
+FAILED verifier/test_api_products.py::test_product_detail_via_edge - assert 5...
+FAILED verifier/test_api_products.py::test_categories_via_edge - assert 500 =...
+FAILED verifier/test_api_products.py::test_cors_preflight_allows_edge_origin
+FAILED verifier/test_api_products.py::test_cors_actual_request_has_allow_origin
+FAILED verifier/test_api_products.py::test_cors_rejects_unknown_origin - asse...
+FAILED verifier/test_browser_ui.py::test_homepage_renders_products - playwrig...
+FAILED verifier/test_browser_ui.py::test_search_filters_cards - playwright._i...
+FAILED verifier/test_browser_ui.py::test_category_chip_filters_cards - playwr...
+FAILED verifier/test_browser_ui.py::test_place_order_in_browser - playwright....
+FAILED verifier/test_health.py::test_healthz_503_when_db_unreachable - Assert...
+FAILED verifier/test_health.py::test_healthz_503_via_edge_when_db_unreachable
+FAILED verifier/test_migrations.py::test_schema_tables_exist_in_postgres - As...
+FAILED verifier/test_migrations.py::test_alembic_is_at_head - AssertionError:...
+FAILED verifier/test_orders_and_stats.py::test_create_order_updates_stock_stats_and_db
+FAILED verifier/test_orders_and_stats.py::test_order_validation_errors - Asse...
+FAILED verifier/test_orders_and_stats.py::test_stats_reflect_direct_db_insert
+FAILED verifier/test_regression.py::test_api_responsive_under_repeat - assert...
+22 failed, 12 passed in 73.59s (0:01:13)

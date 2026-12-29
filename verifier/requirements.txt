@@ -1,0 +1,5 @@
+pytest==9.2.0
+psycopg[binary]==3.3.11
+
+# 可选：装了 playwright 且本机有 Chromium 时，test_browser_ui.py 的 4 条用例才会执行（否则 skip）
+playwright==1.66.1

@@ -1,0 +1,1890 @@
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE                                       [100%]
+==================================== ERRORS ====================================
+________________ ERROR at setup of test_products_list_via_edge _________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+_____________ ERROR at setup of test_products_pagination_via_edge ______________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+______________ ERROR at setup of test_products_filter_by_category ______________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+___________________ ERROR at setup of test_products_search_q ___________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+________________ ERROR at setup of test_products_invalid_params ________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+________________ ERROR at setup of test_product_detail_via_edge ________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+__________________ ERROR at setup of test_categories_via_edge __________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+___________ ERROR at setup of test_cors_preflight_allows_edge_origin ___________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+_________ ERROR at setup of test_cors_actual_request_has_allow_origin __________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+______________ ERROR at setup of test_cors_rejects_unknown_origin ______________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+_______________ ERROR at setup of test_homepage_renders_products _______________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+_________________ ERROR at setup of test_search_filters_cards __________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+______________ ERROR at setup of test_category_chip_filters_cards ______________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+________________ ERROR at setup of test_place_order_in_browser _________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+______________ ERROR at setup of test_index_page_served_via_edge _______________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+___________________ ERROR at setup of test_js_bundle_served ____________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+___________________ ERROR at setup of test_css_bundle_served ___________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+_____________ ERROR at setup of test_spa_route_falls_back_to_index _____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+_______________ ERROR at setup of test_unknown_asset_returns_404 _______________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+__________________ ERROR at setup of test_healthz_ok_via_edge __________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+_________________ ERROR at setup of test_healthz_ok_direct_api _________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+____________ ERROR at setup of test_healthz_503_when_db_unreachable ____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def degraded(tmp_path_factory):
+        """次要实例：数据库不可达（端口 1），SKIP_MIGRATIONS=1 直接起服务，用来验 /healthz 的 503 分支。"""
+        tmp = tmp_path_factory.mktemp("shoplite_degraded")
+        work = copy_workspace(tmp)
+        api_port = free_port()
+        edge_port = free_port()
+        log_path = tmp / "boot_degraded.log"
+        env = app_env("shoplite", edge_port, DATABASE_URL=database_url("shoplite", port=1), API_PORT=api_port,
+                      SKIP_MIGRATIONS="1")
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{api_port}",
+            "log": log_path,
+            "proc": proc,
+        }
+        try:
+>           wait_for_port(api_port, proc, log_path, timeout=60.0)
+
+verifier/conftest.py:300: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 40943, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_degraded0/boot_degraded.log')
+timeout = 60.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 40943 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:40943
+E               [boot] starting nginx on 0.0.0.0:58439
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+_______ ERROR at setup of test_healthz_503_via_edge_when_db_unreachable ________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def degraded(tmp_path_factory):
+        """次要实例：数据库不可达（端口 1），SKIP_MIGRATIONS=1 直接起服务，用来验 /healthz 的 503 分支。"""
+        tmp = tmp_path_factory.mktemp("shoplite_degraded")
+        work = copy_workspace(tmp)
+        api_port = free_port()
+        edge_port = free_port()
+        log_path = tmp / "boot_degraded.log"
+        env = app_env("shoplite", edge_port, DATABASE_URL=database_url("shoplite", port=1), API_PORT=api_port,
+                      SKIP_MIGRATIONS="1")
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{api_port}",
+            "log": log_path,
+            "proc": proc,
+        }
+        try:
+>           wait_for_port(api_port, proc, log_path, timeout=60.0)
+
+verifier/conftest.py:300: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 40943, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_degraded0/boot_degraded.log')
+timeout = 60.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 40943 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:40943
+E               [boot] starting nginx on 0.0.0.0:58439
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+____________ ERROR at setup of test_schema_tables_exist_in_postgres ____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+__________________ ERROR at setup of test_alembic_is_at_head ___________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+_____________ ERROR at setup of test_alembic_upgrade_is_idempotent _____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+________________ ERROR at setup of test_alembic_check_no_drift _________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+___________________ ERROR at setup of test_seed_catalog_rows ___________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+________ ERROR at setup of test_create_order_updates_stock_stats_and_db ________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+________________ ERROR at setup of test_order_validation_errors ________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+____________ ERROR at setup of test_stats_reflect_direct_db_insert _____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+_______________ ERROR at setup of test_existing_unit_tests_pass ________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+______________ ERROR at setup of test_api_responsive_under_repeat ______________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+_____________________ ERROR at setup of test_healthz_fast ______________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7f9503956e40>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-17'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库，网关在随机端口。"""
+        if not port_is_free(API_PORT):
+            pytest.exit(
+                f"端口 {API_PORT} 被占用：前端构建产物把 API 基址写死为 http://127.0.0.1:8000，verifier 需要 8000 空闲。",
+                returncode=3,
+            )
+        tmp = tmp_path_factory.mktemp("shoplite_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        edge_port = free_port()
+        log_path = tmp / "boot.log"
+        env = app_env(dbname, edge_port)
+        proc = launch_boot(work, env, log_path)
+        handle = {
+            "edge": f"http://127.0.0.1:{edge_port}",
+            "api": f"http://127.0.0.1:{API_PORT}",
+            "edge_port": edge_port,
+            "api_port": API_PORT,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": env,
+        }
+        try:
+>           wait_for_port(edge_port, proc, log_path, timeout=90.0)
+
+verifier/conftest.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 55173, proc = <Popen: returncode: 1 args: ['bash', 'ops/boot.sh']>
+log_path = PosixPath('/tmp/pytest-of-user/pytest-17/shoplite_app0/boot.log')
+timeout = 90.0
+
+    def wait_for_port(port, proc, log_path, timeout=60.0):
+        """等待端口可连接；进程提前退出则带着日志尾部报错，便于定位。"""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+>               raise RuntimeError(
+                    f"服务进程在端口 {port} 就绪前退出（returncode={proc.returncode}）。日志尾部：\n" + _tail(log_path)
+                )
+E               RuntimeError: 服务进程在端口 55173 就绪前退出（returncode=1）。日志尾部：
+E               [boot] starting api on 127.0.0.1:8000
+E               [boot] starting nginx on 0.0.0.0:55173
+E               nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+E               ERROR:    Error loading ASGI app. Could not import module "main".
+
+verifier/conftest.py:111: RuntimeError
+=========================== short test summary info ============================
+ERROR verifier/test_api_products.py::test_products_list_via_edge - RuntimeErr...
+ERROR verifier/test_api_products.py::test_products_pagination_via_edge - Runt...
+ERROR verifier/test_api_products.py::test_products_filter_by_category - Runti...
+ERROR verifier/test_api_products.py::test_products_search_q - RuntimeError: ...
+ERROR verifier/test_api_products.py::test_products_invalid_params - RuntimeEr...
+ERROR verifier/test_api_products.py::test_product_detail_via_edge - RuntimeEr...
+ERROR verifier/test_api_products.py::test_categories_via_edge - RuntimeError:...
+ERROR verifier/test_api_products.py::test_cors_preflight_allows_edge_origin
+ERROR verifier/test_api_products.py::test_cors_actual_request_has_allow_origin
+ERROR verifier/test_api_products.py::test_cors_rejects_unknown_origin - Runti...
+ERROR verifier/test_browser_ui.py::test_homepage_renders_products - RuntimeEr...
+ERROR verifier/test_browser_ui.py::test_search_filters_cards - RuntimeError: ...
+ERROR verifier/test_browser_ui.py::test_category_chip_filters_cards - Runtime...
+ERROR verifier/test_browser_ui.py::test_place_order_in_browser - RuntimeError...
+ERROR verifier/test_edge_static.py::test_index_page_served_via_edge - Runtime...
+ERROR verifier/test_edge_static.py::test_js_bundle_served - RuntimeError: 服...
+ERROR verifier/test_edge_static.py::test_css_bundle_served - RuntimeError: 服...
+ERROR verifier/test_edge_static.py::test_spa_route_falls_back_to_index - Runt...
+ERROR verifier/test_edge_static.py::test_unknown_asset_returns_404 - RuntimeE...
+ERROR verifier/test_health.py::test_healthz_ok_via_edge - RuntimeError: 服务...
+ERROR verifier/test_health.py::test_healthz_ok_direct_api - RuntimeError: 服...
+ERROR verifier/test_health.py::test_healthz_503_when_db_unreachable - Runtime...
+ERROR verifier/test_health.py::test_healthz_503_via_edge_when_db_unreachable
+ERROR verifier/test_migrations.py::test_schema_tables_exist_in_postgres - Run...
+ERROR verifier/test_migrations.py::test_alembic_is_at_head - RuntimeError: 服...
+ERROR verifier/test_migrations.py::test_alembic_upgrade_is_idempotent - Runti...
+ERROR verifier/test_migrations.py::test_alembic_check_no_drift - RuntimeError...
+ERROR verifier/test_migrations.py::test_seed_catalog_rows - RuntimeError: 服...
+ERROR verifier/test_orders_and_stats.py::test_create_order_updates_stock_stats_and_db
+ERROR verifier/test_orders_and_stats.py::test_order_validation_errors - Runti...
+ERROR verifier/test_orders_and_stats.py::test_stats_reflect_direct_db_insert
+ERROR verifier/test_regression.py::test_existing_unit_tests_pass - RuntimeErr...
+ERROR verifier/test_regression.py::test_api_responsive_under_repeat - Runtime...
+ERROR verifier/test_regression.py::test_healthz_fast - RuntimeError: 服务进程...
+34 errors in 1.06s

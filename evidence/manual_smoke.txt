@@ -1,0 +1,55 @@
+### 0. 准备干净数据库 + 应用参考解补丁
+ 5 files changed, 38 insertions(+), 10 deletions(-)
+NOTICE:  database "shoplite_smoke" does not exist, skipping
+boot.sh pid=6713  等待就绪用了约 3s   healthz http=200
+
+### 1. 启动日志（boot.log 摘要）
+[boot] alembic upgrade head
+[boot] starting api on 127.0.0.1:8000
+[boot] starting nginx on 0.0.0.0:8180
+nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)
+INFO:     Application startup complete.
+
+### 2. /healthz
+GET http://127.0.0.1:8180/healthz -> {"status":"ok","db":"ok"} [http 200]
+GET http://127.0.0.1:8000/healthz -> {"status":"ok","db":"ok"} [http 200]
+
+### 3. 首页与静态资源（nginx 直出）
+GET / -> http 200 text/html  bytes=411
+GET /assets/index-BNJZjpou.js -> http 200 application/javascript
+GET /assets/index-KrqFIx7o.css -> http 200 text/css
+GET /some/spa/route -> http 200（SPA 回退 index.html）
+
+### 4. 商品目录（经网关）
+GET /api/products?limit=3 -> {"count":17,"n":3,"first":"SL-A01"}
+GET /api/products?q=蓝牙 -> {"count":2,"skus":["SL-A01","SL-A02"]}
+GET /api/products?category=kitchen&limit=2 -> {"count":3,"skus":["SL-K01","SL-K02"]}
+GET /api/categories -> {"count":6,"rows":["audio:3","phone:3","home:3","kitchen:3","outdoor:3","office:2"]}
+GET /api/products/2 -> {"id":2,"sku":"SL-A02","name":"便携蓝牙音箱 Mini","price_cents":12900}
+GET /api/products?limit=0 -> {"error":"invalid_limit","message":"limit 超出范围（1..100）：0"} [http 400]
+
+### 5. 下单（经网关）→ 库存/统计/落库
+GET /api/products/1 下单前 stock=24
+POST /api/orders -> {"id":1,"order_no":"SL-20261229-0001","customer_name":"冒烟买家","total_cents":79800,"items":[{"sku":"SL-A01","qty":2,"subtotal_cents":79800}]}
+GET /api/products/1 下单后 stock=22
+GET /api/stats/summary -> {"product_count":18,"active_product_count":17,"low_stock_count":3,"order_count":1,"revenue_cents":79800}
+GET /api/orders/1 -> {"order_no":"SL-20261229-0001","total_cents":79800}
+psql: orders=1 order_items=1 product1_stock=22
+
+### 6. CORS 白名单
+预检 Origin=http://127.0.0.1:8180 -> HTTP/1.1 200 OK access-control-allow-origin: http://127.0.0.1:8180 
+实际请求 Origin=http://127.0.0.1:8180 -> HTTP/1.1 200 OK access-control-allow-origin: http://127.0.0.1:8180 
+陌生来源 Origin=http://evil.example -> HTTP/1.1 200 OK [无 allow-origin 头]
+
+### 7. 迁移一致性
+alembic current -> 0002_seed_catalog (head) 
+alembic check -> No new upgrade operations detected.
+
+### 8. 既有单测（sqlite + TestClient，不依赖 PostgreSQL）
+6 passed, 1 warning in 1.06s
+
+### 9. 数据库不可达 → /healthz 503（SKIP_MIGRATIONS=1，DATABASE_URL 指向端口 1）
+GET http://127.0.0.1:8101/healthz -> {"status":"degraded","db":"unreachable"} [http 503 0.001704s]
+GET http://127.0.0.1:8181/healthz -> {"status":"degraded","db":"unreachable"} [http 503 0.001788s]
+
+### 冒烟结束

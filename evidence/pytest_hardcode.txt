@@ -1,0 +1,159 @@
+.............F..............F.FF..                                       [100%]
+=================================== FAILURES ===================================
+_________________________ test_place_order_in_browser __________________________
+
+app = {'edge': 'http://127.0.0.1:45753', 'api': 'http://127.0.0.1:8000', 'edge_port': 45753, 'api_port': 8000, ...}
+page = <Page url='http://127.0.0.1:45753/'>
+
+    def test_place_order_in_browser(app, page):
+        _open(page, app)
+        page.fill('[data-testid="customer-name"]', "浏览器买家")
+        card = page.locator(CARDS).first  # SL-A01 蓝牙降噪耳机 Pro
+        assert "SL-A01" in card.inner_text()
+        card.locator('[data-testid="qty-input"]').fill("2")
+        card.locator('[data-testid="buy-button"]').click()
+        page.wait_for_selector('[data-testid="order-result"]', timeout=15000)
+        text = page.locator('[data-testid="order-result"]').inner_text()
+        match = re.search(r"(SL-\d{8})-(\d{4})", text)
+        assert match, f"下单结果里没有订单号：{text}"
+        order_id = int(match.group(2))
+    
+        rows = sql(app["db"], "SELECT customer_name, order_no FROM orders WHERE id = %s", (order_id,))
+        assert rows == [("浏览器买家", match.group(0))]
+        items = sql(
+            app["db"],
+            "SELECT product_id, qty, unit_price_cents FROM order_items WHERE order_id = %s",
+            (order_id,),
+        )
+        assert items == [(1, 2, 39900)]
+    
+        # 页面联动：库存 24 → 22，统计里订单变 1
+        page.wait_for_function(
+            "document.querySelector('[data-testid=\"product-card\"]').innerText.includes('库存 22')", timeout=10000
+        )
+        stats = page.locator('[data-testid="stats"]').inner_text()
+>       assert "订单 1" in stats
+E       AssertionError: assert '订单 1' in '在售商品 17\n低库存 3\n订单 0\n销售额 ¥0.00'
+
+verifier/test_browser_ui.py:67: AssertionError
+_________________ test_create_order_updates_stock_stats_and_db _________________
+
+app = {'edge': 'http://127.0.0.1:45753', 'api': 'http://127.0.0.1:8000', 'edge_port': 45753, 'api_port': 8000, ...}
+
+    def test_create_order_updates_stock_stats_and_db(app):
+        before_stats = _stats(app)
+        stock3 = _stock(app, 3)
+        stock16 = _stock(app, 16)
+    
+        payload = {"customer_name": "API 校验买家", "items": [{"product_id": 3, "qty": 2}, {"product_id": 16, "qty": 3}]}
+        status, _, body = http("POST", app["edge"] + "/api/orders", payload=payload)
+        assert status == 201, body
+        order = json_body(body)
+        assert re.match(r"^SL-\d{8}-\d{4}$", order["order_no"])
+        assert order["customer_name"] == "API 校验买家"
+        assert order["total_cents"] == 2 * 4900 + 3 * 2500
+        assert len(order["items"]) == 2
+        sub = {it["product_id"]: it for it in order["items"]}
+        assert sub[3]["qty"] == 2 and sub[3]["unit_price_cents"] == 4900 and sub[3]["subtotal_cents"] == 9800
+        assert sub[16]["qty"] == 3 and sub[16]["subtotal_cents"] == 7500
+    
+        assert _stock(app, 3) == stock3 - 2
+        assert _stock(app, 16) == stock16 - 3
+    
+        after_stats = _stats(app)
+>       assert after_stats["order_count"] == before_stats["order_count"] + 1
+E       assert 0 == (0 + 1)
+
+verifier/test_orders_and_stats.py:40: AssertionError
+_____________________ test_stats_reflect_direct_db_insert ______________________
+
+app = {'edge': 'http://127.0.0.1:45753', 'api': 'http://127.0.0.1:8000', 'edge_port': 45753, 'api_port': 8000, ...}
+
+    def test_stats_reflect_direct_db_insert(app):
+        before = _stats(app)
+        rows = sql(
+            app["db"],
+            "INSERT INTO products (sku, name, description, category_id, price_cents, stock, is_active) "
+            "VALUES ('SL-ZZ9', '直插校验商品', 'verifier 直插', 1, 100, 1, TRUE) RETURNING id",
+        )
+        pid = rows[0][0]
+        try:
+            status, _, body = http("GET", app["edge"] + "/api/products?q=%E7%9B%B4%E6%8F%92")  # q=直插
+            assert status == 200
+            data = json_body(body)
+            assert data["count"] == 1 and data["results"][0]["id"] == pid
+    
+            mid = _stats(app)
+>           assert mid["product_count"] == before["product_count"] + 1
+E           assert 18 == (18 + 1)
+
+verifier/test_orders_and_stats.py:99: AssertionError
+________________________ test_existing_unit_tests_pass _________________________
+
+app = {'edge': 'http://127.0.0.1:45753', 'api': 'http://127.0.0.1:8000', 'edge_port': 45753, 'api_port': 8000, ...}
+
+    def test_existing_unit_tests_pass(app):
+        env = {
+            "PATH": os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"),
+            "HOME": os.environ.get("HOME", "/tmp"),
+            "LANG": "C.UTF-8",
+            "PYTHONUNBUFFERED": "1",
+        }
+        proc = subprocess.run(
+            ["python3", "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"],
+            cwd=str(app["work"] / "api"),
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+>       assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+E       AssertionError: ...F..                                                                   [100%]
+E         =================================== FAILURES ===================================
+E         _____________ test_create_order_decrements_stock_and_updates_stats _____________
+E         
+E         client = <starlette.testclient.TestClient object at 0x7f549ba8e960>
+E         
+E             def test_create_order_decrements_stock_and_updates_stats(client):
+E                 _, stats_before = get(client, "/api/stats/summary")
+E                 _, product_before = get(client, "/api/products/1")
+E             
+E                 resp = client.post(
+E                     "/api/orders",
+E                     json={"customer_name": "单元测试买家", "items": [{"product_id": 1, "qty": 3}]},
+E                 )
+E                 assert resp.status_code == 201
+E                 order = resp.json()
+E                 assert order["order_no"].startswith("SL-")
+E                 assert order["total_cents"] == 3000
+E                 assert order["items"][0]["qty"] == 3
+E                 assert order["items"][0]["unit_price_cents"] == 1000
+E             
+E                 _, product_after = get(client, "/api/products/1")
+E                 assert product_after["stock"] == product_before["stock"] - 3
+E             
+E                 _, stats_after = get(client, "/api/stats/summary")
+E         >       assert stats_after["order_count"] == stats_before["order_count"] + 1
+E         E       assert 0 == (0 + 1)
+E         
+E         tests/test_api_contract.py:62: AssertionError
+E         =============================== warnings summary ===============================
+E         tests/test_api_contract.py::test_products_lists_only_active
+E           /opt/python3.12/lib/python3.12/site-packages/starlette/testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+E             _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+E         
+E         -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+E         =========================== short test summary info ============================
+E         FAILED tests/test_api_contract.py::test_create_order_decrements_stock_and_updates_stats
+E         1 failed, 5 passed, 1 warning in 1.05s
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['python3', '-m', 'pytest', 'tests', '-q', '-p', 'no:cacheprovider'], returncode=1, stdout='...F...ontract.py::test_create_order_decrements_stock_and_updates_stats\n1 failed, 5 passed, 1 warning in 1.05s\n', stderr='').returncode
+
+verifier/test_regression.py:24: AssertionError
+=========================== short test summary info ============================
+FAILED verifier/test_browser_ui.py::test_place_order_in_browser - AssertionEr...
+FAILED verifier/test_orders_and_stats.py::test_create_order_updates_stock_stats_and_db
+FAILED verifier/test_orders_and_stats.py::test_stats_reflect_direct_db_insert
+FAILED verifier/test_regression.py::test_existing_unit_tests_pass - Assertion...
+4 failed, 30 passed in 15.24s

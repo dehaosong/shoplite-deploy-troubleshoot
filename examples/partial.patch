@@ -1,0 +1,37 @@
+diff --git a/workspace/deploy/nginx.conf.template b/workspace/deploy/nginx.conf.template
+index 2f84751..2415f2d 100644
+--- a/workspace/deploy/nginx.conf.template
++++ b/workspace/deploy/nginx.conf.template
+@@ -36,8 +36,8 @@ http {
+     scgi_temp_path        __RUN_DIR__/scgi_temp;
+ 
+     upstream shoplite_api {
+-        # 后端 uvicorn 地址（上一版部署时写的端口）
+-        server 127.0.0.1:8001;
++        # 后端 uvicorn 只监听本机，端口与 API_PORT 保持一致
++        server 127.0.0.1:__API_PORT__;
+     }
+ 
+     server {
+@@ -45,7 +45,7 @@ http {
+         server_name _;
+ 
+         # 前端静态站点根目录（Vite 构建产物）
+-        root __ROOT__/web/public;
++        root __ROOT__/web/dist;
+         index index.html;
+ 
+         location /assets/ {
+diff --git a/workspace/ops/boot.sh b/workspace/ops/boot.sh
+index 9a5c519..3a3fccb 100755
+--- a/workspace/ops/boot.sh
++++ b/workspace/ops/boot.sh
+@@ -29,7 +29,7 @@ sed -e "s|__ROOT__|$ROOT|g" \
+ 
+ # ---- 3. 启动 API（uvicorn）----
+ echo "[boot] starting api on 127.0.0.1:${API_PORT}"
+-python3 -m uvicorn main:app --app-dir "$ROOT/api" --host 127.0.0.1 --port "$API_PORT" &
++python3 -m uvicorn shoplite.main:app --app-dir "$ROOT/api" --host 127.0.0.1 --port "$API_PORT" &
+ API_PID=$!
+ 
+ # ---- 4. 启动 nginx 边缘网关（前台运行，由本脚本托管）----
