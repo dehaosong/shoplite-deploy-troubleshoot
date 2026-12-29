@@ -1,0 +1,16 @@
+# 本地起一个与生产同版本的 PostgreSQL 16（ops/boot.sh 之外唯一的外部依赖）。
+# 生产环境同样要求 PostgreSQL 16；nginx / uvicorn 由 ops/boot.sh 直接拉起。
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: shoplite
+      POSTGRES_PASSWORD: shoplite
+      POSTGRES_DB: shoplite
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shoplite"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

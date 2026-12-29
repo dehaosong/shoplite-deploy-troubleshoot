@@ -1,0 +1,72 @@
+# ShopLite 边缘网关（nginx）配置模板。
+# ops/boot.sh 会把下面的占位符替换后写入 run/nginx.conf 再启动：
+#   __ROOT__      workspace 根目录
+#   __RUN_DIR__   运行时目录（pid / 日志 / 临时文件）
+#   __EDGE_PORT__ 网关监听端口（对公网）
+#   __API_PORT__  uvicorn 监听端口（仅本机）
+worker_processes 1;
+pid __RUN_DIR__/nginx.pid;
+error_log __RUN_DIR__/nginx-error.log warn;
+
+events {
+    worker_connections 256;
+}
+
+http {
+    types {
+        text/html                html htm;
+        text/css                 css;
+        application/javascript   js mjs;
+        application/json         json;
+        image/svg+xml            svg;
+        image/png                png;
+        image/jpeg               jpg jpeg;
+        image/x-icon             ico;
+        font/woff2               woff2;
+        text/plain               txt;
+    }
+    default_type application/octet-stream;
+    sendfile on;
+    access_log __RUN_DIR__/nginx-access.log;
+
+    client_body_temp_path __RUN_DIR__/client_body;
+    proxy_temp_path       __RUN_DIR__/proxy_temp;
+    fastcgi_temp_path     __RUN_DIR__/fastcgi_temp;
+    uwsgi_temp_path       __RUN_DIR__/uwsgi_temp;
+    scgi_temp_path        __RUN_DIR__/scgi_temp;
+
+    upstream shoplite_api {
+        # 后端 uvicorn 地址（上一版部署时写的端口）
+        server 127.0.0.1:8001;
+    }
+
+    server {
+        listen __EDGE_PORT__;
+        server_name _;
+
+        # 前端静态站点根目录（Vite 构建产物）
+        root __ROOT__/web/public;
+        index index.html;
+
+        location /assets/ {
+            try_files $uri =404;
+            add_header Cache-Control "public, max-age=31536000, immutable";
+        }
+
+        location /api/ {
+            proxy_pass http://shoplite_api;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        }
+
+        location = /healthz {
+            proxy_pass http://shoplite_api;
+        }
+
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+    }
+}

@@ -1,0 +1,10 @@
+# ShopLite API 依赖（版本已钉死）
+fastapi==0.116.0
+uvicorn==0.40.0
+SQLAlchemy==2.1.10
+alembic==1.20.1
+psycopg[binary]==3.3.11
+
+# 单测（api/tests）需要
+pytest==9.2.0
+httpx==0.28.1
